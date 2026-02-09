@@ -53,6 +53,7 @@ class ItemService:
             "name": item_data.name,
             "description": item_data.description,
             "price_pkr": item_data.price_pkr,
+            "category": getattr(item_data, 'category', None),  # Category for grouping
             "tags": item_data.tags,
             "specs": item_data.specs,
             "poster_url": item_data.poster_url,
@@ -71,10 +72,13 @@ class ItemService:
         # Start 3D model generation in background
         if should_generate and item_data.poster_url:
             try:
+                # Pass category for preset selection (FOOD_SAFE, DRINK_SAFE, etc.)
+                item_category = getattr(item_data, 'category', None)
                 result = await model_generation_service.generate_3d_model(
                     image_url=item_data.poster_url,
                     item_name=item_data.name,
                     item_id=item.id,
+                    category=item_category,  # NEW: category-aware generation
                 )
                 
                 # If API failed, use demo model automatically
@@ -364,12 +368,13 @@ class ItemService:
             "model_generation_error": None,
         })
         
-        # Start new generation
+        # Start new generation with category-aware preset
         try:
             result = await model_generation_service.generate_3d_model(
                 image_url=item.poster_url,
                 item_name=item.name,
                 item_id=item.id,
+                category=item.category,  # NEW: pass category for FOOD_SAFE preset
             )
             
             # If API failed, automatically use demo fallback

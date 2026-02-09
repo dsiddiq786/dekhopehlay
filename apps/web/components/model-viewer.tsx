@@ -5,11 +5,23 @@ import Image from 'next/image';
 import { Loader2, AlertCircle, View, Smartphone, Box } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+// Model framing data from backend (normalized models)
+interface ModelFraming {
+  camera_orbit?: string;
+  camera_target?: string;
+  field_of_view?: string;
+  ar_scale?: string;
+  ar_placement?: string;
+  scale_factor?: number;
+  quality_score?: number;
+}
+
 interface ModelViewerProps {
   modelUrl: string;
   posterUrl: string;
   alt: string;
   className?: string;
+  framing?: ModelFraming | null;  // Framing data from model_assets
   onLoadStart?: () => void;
   onLoadSuccess?: (loadTimeMs: number) => void;
   onLoadFail?: (error: string) => void;
@@ -47,6 +59,7 @@ export function ModelViewer({
   posterUrl,
   alt,
   className = '',
+  framing,
   onLoadStart,
   onLoadSuccess,
   onLoadFail,
@@ -142,6 +155,7 @@ export function ModelViewer({
       )}
 
       {/* Model Viewer - ar attribute enables AR, ar-modes sets fallback order */}
+      {/* Framing data from model_assets ensures consistent AR scale */}
       <model-viewer
         ref={viewerRef}
         src={modelUrl}
@@ -149,7 +163,11 @@ export function ModelViewer({
         alt={alt}
         ar
         ar-modes="scene-viewer webxr quick-look"
-        ar-scale="auto"
+        ar-scale={framing?.ar_scale || "fixed"}
+        ar-placement={framing?.ar_placement || "floor"}
+        camera-orbit={framing?.camera_orbit || "0deg 75deg 105%"}
+        camera-target={framing?.camera_target || "auto auto auto"}
+        field-of-view={framing?.field_of_view || "30deg"}
         camera-controls
         touch-action="pan-y"
         auto-rotate

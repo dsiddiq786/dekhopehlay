@@ -11,7 +11,7 @@ services:
       - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/armenu
       - REDIS_URL=redis://redis:6379/0
       - S3_ENDPOINT_URL=http://minio:9000
-      - S3_PUBLIC_URL=http://10.180.159.8:9000/armenu
+      - S3_PUBLIC_URL=http://192.168.18.9:9000/armenu
       - S3_ACCESS_KEY=minioadmin
       - S3_SECRET_KEY=minioadmin
       - S3_BUCKET_NAME=armenu
@@ -20,7 +20,7 @@ services:
       - JWT_ALGORITHM=HS256
       - JWT_EXPIRE_MINUTES=1440
       - ENVIRONMENT=development
-      - CORS_ORIGINS=["http://localhost:3000","http://127.0.0.1:3000","http://10.180.159.8:3000","http://mymenu.local.com:3000","*"]
+      - CORS_ORIGINS=["http://localhost:3000","http://127.0.0.1:3000","http://192.168.18.9:3000","http://mymenu.local.com:3000","*"]
       # 3D Model Generation APIs
       - MESHY_API_KEY=${MESHY_API_KEY:-}
       - TRIPO_API_KEY=tsk_bfcGTzje0a02TUefdBxSNcYg7XGZZsq9wYrhR7TWQR8
@@ -42,8 +42,8 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - NEXT_PUBLIC_API_URL=http://10.180.159.8:8000
-      - NEXT_PUBLIC_S3_URL=http://10.180.159.8:9000
+      - NEXT_PUBLIC_API_URL=http://192.168.18.9:8000
+      - NEXT_PUBLIC_S3_URL=http://192.168.18.9:9000
     depends_on:
       - api
     volumes:
@@ -89,7 +89,7 @@ services:
     environment:
       - MINIO_ROOT_USER=minioadmin
       - MINIO_ROOT_PASSWORD=minioadmin
-      - MINIO_BROWSER_REDIRECT_URL=http://10.180.159.8:9001
+      - MINIO_BROWSER_REDIRECT_URL=http://192.168.18.9:9001
     volumes:
       - minio_data:/data
     command: server /data --console-address ":9001"

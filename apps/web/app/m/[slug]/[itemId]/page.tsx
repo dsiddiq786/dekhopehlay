@@ -12,11 +12,22 @@ import { ModelViewer } from '@/components/model-viewer';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/skeleton';
 
+interface ModelFraming {
+  camera_orbit?: string;
+  camera_target?: string;
+  field_of_view?: string;
+  ar_scale?: string;
+  ar_placement?: string;
+  scale_factor?: number;
+  quality_score?: number;
+}
+
 interface ItemData {
   id: string;
   name: string;
   description: string;
   price_pkr: number;
+  category?: string;
   tags: string[];
   specs: Record<string, any>;
   poster_url: string;
@@ -24,6 +35,7 @@ interface ItemData {
   model_url_lod_med: string | null;
   model_url_lod_low: string | null;
   is_featured: boolean;
+  model_framing?: ModelFraming | null;
 }
 
 export default function ItemDetailPage() {
@@ -211,6 +223,7 @@ export default function ItemDetailPage() {
           posterUrl={item.poster_url}
           alt={item.name}
           className="w-full h-full"
+          framing={item.model_framing}
           onLoadStart={handleModelLoadStart}
           onLoadSuccess={handleModelLoadSuccess}
           onLoadFail={handleModelLoadFail}

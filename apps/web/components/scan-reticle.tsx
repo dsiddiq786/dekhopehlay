@@ -3,16 +3,20 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export function ScanReticle() {
+interface ScanReticleProps {
+  duration?: number; // Duration in ms before hiding (default: 1000ms = 1s)
+}
+
+export function ScanReticle({ duration = 1000 }: ScanReticleProps) {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setVisible(false);
-    }, 1500);
+    }, duration);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [duration]);
 
   return (
     <AnimatePresence>

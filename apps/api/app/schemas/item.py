@@ -20,6 +20,7 @@ class ItemBase(BaseModel):
 class ItemCreate(ItemBase):
     """Schema for creating an item."""
     menu_id: UUID
+    category: Optional[str] = None  # For grouping: Appetizers, Mains, etc.
     poster_url: str
     poster_s3_key: Optional[str] = None
     model_url: Optional[str] = None  # Optional - will be auto-generated from image
@@ -32,6 +33,7 @@ class ItemUpdate(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None
     price_pkr: Optional[Decimal] = None
+    category: Optional[str] = None
     tags: Optional[List[str]] = None
     specs: Optional[Dict[str, Any]] = None
     poster_url: Optional[str] = None
@@ -47,6 +49,7 @@ class ItemResponse(ItemBase):
     """Schema for item response."""
     id: UUID
     menu_id: UUID
+    category: Optional[str] = None
     poster_url: str
     poster_s3_key: Optional[str]
     model_url: Optional[str]
@@ -66,12 +69,24 @@ class ItemResponse(ItemBase):
         from_attributes = True
 
 
+class ModelFramingData(BaseModel):
+    """Schema for model framing/AR data."""
+    camera_orbit: str = "0deg 75deg 105%"
+    camera_target: str = "auto auto auto"
+    field_of_view: str = "30deg"
+    ar_scale: str = "fixed"
+    ar_placement: str = "floor"
+    scale_factor: float = 1.0
+    quality_score: Optional[int] = None
+
+
 class ItemPublicResponse(BaseModel):
     """Schema for public item response (customer view)."""
     id: UUID
     name: str
     description: Optional[str]
     price_pkr: Decimal
+    category: Optional[str] = None
     tags: List[str]
     specs: Dict[str, Any]
     poster_url: str
@@ -82,6 +97,8 @@ class ItemPublicResponse(BaseModel):
     model_generation_progress: int = 100
     is_featured: bool
     sort_order: int
+    # Model framing data for AR (from model_assets)
+    model_framing: Optional[ModelFramingData] = None
     
     class Config:
         from_attributes = True

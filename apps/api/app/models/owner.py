@@ -22,6 +22,10 @@ class Owner(Base):
     
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     
+    # Organization (MVP: 1 owner = 1 org, auto-created)
+    org_id = Column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=True, index=True)
+    role = Column(String(20), default="owner")  # owner, staff (future multi-user)
+    
     # Authentication
     email = Column(String(255), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
@@ -58,6 +62,7 @@ class Owner(Base):
     last_login_at = Column(DateTime, nullable=True)
     
     # Relationships
+    organization = relationship("Organization", back_populates="owners")
     plan = relationship("Plan", back_populates="owners")
     menus = relationship("Menu", back_populates="owner", cascade="all, delete-orphan")
     analytics_events = relationship("AnalyticsEvent", back_populates="owner", cascade="all, delete-orphan")

@@ -12,11 +12,13 @@ from app.services.upload import UploadService
 from app.services.plan_enforcement import PlanEnforcementService
 from app.services.analytics import AnalyticsService
 from app.services.setting import SettingService
+from app.services.qr_instance import QRInstanceService
 from app.schemas.owner import OwnerUpdate, OwnerResponse
 from app.schemas.menu import MenuCreate, MenuUpdate, MenuResponse, MenuWithItemsResponse
 from app.schemas.item import ItemCreate, ItemUpdate, ItemResponse
 from app.schemas.asset import PresignedUploadRequest, PresignedUploadResponse, UploadConfirmRequest
 from app.schemas.analytics import AnalyticsDashboard
+from app.schemas.qr_instance import QRInstanceCreate, QRInstanceUpdate, QRInstanceResponse, QRInstanceListResponse
 
 router = APIRouter()
 
@@ -148,6 +150,122 @@ async def regenerate_menu_qr(
     return MenuResponse.model_validate(menu)
 
 
+# === QR Instances ===
+
+@router.get("/menus/{menu_id}/qr-instances", response_model=QRInstanceListResponse)
+async def list_qr_instances(
+    menu_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    owner_id: UUID = Depends(get_owner_id)
+):
+    """List all QR instances for a menu."""
+    # Verify menu belongs to owner
+    menu_service = MenuService(db)
+    await menu_service.get_menu(owner_id, menu_id)  # Will raise if not found
+    
+    qr_service = QRInstanceService(db)
+    instances = await qr_service.get_instances_for_menu(menu_id)
+    return QRInstanceListResponse(
+        instances=[QRInstanceResponse.model_validate(i) for i in instances],
+        total=len(instances)
+    )
+
+
+@router.post("/menus/{menu_id}/qr-instances", response_model=QRInstanceResponse)
+async def create_qr_instance(
+    menu_id: UUID,
+    instance_data: QRInstanceCreate,
+    db: AsyncSession = Depends(get_db),
+    owner_id: UUID = Depends(get_owner_id)
+):
+    """Create a new QR instance for a menu (e.g., Table 5, Wall Poster)."""
+    # Verify menu belongs to owner
+    menu_service = MenuService(db)
+    await menu_service.get_menu(owner_id, menu_id)  # Will raise if not found
+    
+    qr_service = QRInstanceService(db)
+    instance = await qr_service.create_instance(
+        menu_id=menu_id,
+        label=instance_data.label,
+        placement=instance_data.placement,
+    )
+    return QRInstanceResponse.model_validate(instance)
+
+
+@router.get("/qr-instances/{instance_id}", response_model=QRInstanceResponse)
+async def get_qr_instance(
+    instance_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    owner_id: UUID = Depends(get_owner_id)
+):
+    """Get a specific QR instance."""
+    from fastapi import HTTPException
+    
+    qr_service = QRInstanceService(db)
+    instance = await qr_service.get_instance(instance_id)
+    
+    if not instance:
+        raise HTTPException(status_code=404, detail="QR instance not found")
+    
+    # Verify ownership through menu
+    menu_service = MenuService(db)
+    await menu_service.get_menu(owner_id, instance.menu_id)
+    
+    return QRInstanceResponse.model_validate(instance)
+
+
+@router.put("/qr-instances/{instance_id}", response_model=QRInstanceResponse)
+async def update_qr_instance(
+    instance_id: UUID,
+    update_data: QRInstanceUpdate,
+    db: AsyncSession = Depends(get_db),
+    owner_id: UUID = Depends(get_owner_id)
+):
+    """Update a QR instance."""
+    from fastapi import HTTPException
+    
+    qr_service = QRInstanceService(db)
+    instance = await qr_service.get_instance(instance_id)
+    
+    if not instance:
+        raise HTTPException(status_code=404, detail="QR instance not found")
+    
+    # Verify ownership through menu
+    menu_service = MenuService(db)
+    await menu_service.get_menu(owner_id, instance.menu_id)
+    
+    updated = await qr_service.update_instance(
+        instance_id=instance_id,
+        label=update_data.label,
+        placement=update_data.placement,
+        is_active=update_data.is_active,
+    )
+    return QRInstanceResponse.model_validate(updated)
+
+
+@router.delete("/qr-instances/{instance_id}")
+async def delete_qr_instance(
+    instance_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    owner_id: UUID = Depends(get_owner_id)
+):
+    """Delete a QR instance."""
+    from fastapi import HTTPException
+    
+    qr_service = QRInstanceService(db)
+    instance = await qr_service.get_instance(instance_id)
+    
+    if not instance:
+        raise HTTPException(status_code=404, detail="QR instance not found")
+    
+    # Verify ownership through menu
+    menu_service = MenuService(db)
+    await menu_service.get_menu(owner_id, instance.menu_id)
+    
+    await qr_service.delete_instance(instance_id)
+    return {"message": "QR instance deleted"}
+
+
 # === Items ===
 
 @router.get("/menus/{menu_id}/items", response_model=List[ItemResponse])
@@ -252,6 +370,58 @@ async def regenerate_3d_model(
     item = await item_service.regenerate_3d_model(owner_id, item_id)
     await db.commit()
     return ItemResponse.model_validate(item)
+
+
+@router.post("/items/{item_id}/normalize-model")
+async def normalize_item_model(
+    item_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    owner_id: UUID = Depends(get_owner_id)
+):
+    """Normalize an item's 3D model (extract bbox, compute scale, camera framing).
+    
+    Call this after 3D generation completes to fix AR scale issues.
+    """
+    from sqlalchemy import select
+    from app.models.model_asset import ModelAsset
+    from app.services.model_normalizer import normalize_model_asset
+    
+    # Verify item belongs to owner
+    item_service = ItemService(db)
+    item = await item_service.get_item(owner_id, item_id)
+    
+    # Get or create model asset
+    result = await db.execute(
+        select(ModelAsset)
+        .where(ModelAsset.item_id == item_id)
+        .order_by(ModelAsset.created_at.desc())
+        .limit(1)
+    )
+    model_asset = result.scalar_one_or_none()
+    
+    if not model_asset:
+        # Create model asset from legacy fields
+        if not item.model_url:
+            return {"success": False, "error": "Item has no 3D model"}
+        
+        model_asset = ModelAsset(
+            item_id=item_id,
+            source="generated",
+            provider=item.model_generation_provider,
+            task_id=item.model_generation_task_id,
+            status="completed",
+            progress=100,
+            url=item.model_url,
+            s3_key=item.model_s3_key,
+            size_bytes=item.model_size_bytes or 0,
+        )
+        db.add(model_asset)
+        await db.flush()
+    
+    # Run normalization
+    norm_result = await normalize_model_asset(db, model_asset.id, item_id)
+    
+    return norm_result
 
 
 @router.post("/menus/{menu_id}/items/reorder")

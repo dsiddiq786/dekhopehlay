@@ -55,6 +55,9 @@ class MenuPublicResponse(BaseModel):
     owner_name: str
     owner_logo: Optional[str]
     items: List["ItemPublicResponse"] = []
+    # QR Instance tracking (populated when ?q=token is provided)
+    qr_instance_id: Optional[str] = None
+    qr_instance_label: Optional[str] = None
     
     class Config:
         from_attributes = True

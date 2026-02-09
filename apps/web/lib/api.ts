@@ -149,6 +149,7 @@ export const analyticsApi = {
     event_type: string;
     menu_id: string;
     item_id?: string;
+    qr_instance_id?: string;  // Track which QR instance was scanned
     session_id?: string;
     visitor_id?: string;
     metadata?: Record<string, any>;

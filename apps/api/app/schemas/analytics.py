@@ -9,6 +9,7 @@ class AnalyticsEventCreate(BaseModel):
     event_type: str
     menu_id: Optional[UUID] = None
     item_id: Optional[UUID] = None
+    qr_instance_id: Optional[UUID] = None  # Track which QR instance was scanned
     session_id: Optional[str] = None
     visitor_id: Optional[str] = None  # Will be hashed server-side
     event_metadata: Dict[str, Any] = {}
@@ -28,6 +29,7 @@ class AnalyticsEventResponse(BaseModel):
     owner_id: UUID
     menu_id: Optional[UUID]
     item_id: Optional[UUID]
+    qr_instance_id: Optional[UUID]
     event_type: str
     session_id: Optional[str]
     visitor_id_hash: Optional[str]
@@ -39,6 +41,15 @@ class AnalyticsEventResponse(BaseModel):
     
     class Config:
         from_attributes = True
+
+
+class QRInstanceAnalytics(BaseModel):
+    """Schema for per-QR-instance analytics."""
+    qr_instance_id: UUID
+    label: str
+    placement: str
+    scan_count: int
+    last_scan_at: Optional[datetime]
 
 
 class AnalyticsTimeSeriesPoint(BaseModel):

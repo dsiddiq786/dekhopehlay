@@ -14,14 +14,16 @@ class AnalyticsEvent(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     
     # References
+    org_id = Column(UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=True, index=True)
     owner_id = Column(UUID(as_uuid=True), ForeignKey("owners.id"), nullable=False, index=True)
     menu_id = Column(UUID(as_uuid=True), ForeignKey("menus.id"), nullable=True, index=True)
     item_id = Column(UUID(as_uuid=True), ForeignKey("items.id"), nullable=True, index=True)
+    qr_instance_id = Column(UUID(as_uuid=True), ForeignKey("qr_instances.id", ondelete="SET NULL"), nullable=True, index=True)
     
     # Event info
     event_type = Column(String(50), nullable=False, index=True)
     # Event types: qr_scan, menu_view, item_view, model_load_start, 
-    # model_load_success, model_load_fail, ar_click, time_on_item, scroll_depth
+    # model_load_success, model_load_fail, ar_click, ar_placed, time_on_item, scroll_depth
     
     # Session tracking
     session_id = Column(String(64), nullable=True, index=True)
@@ -53,6 +55,7 @@ class AnalyticsEvent(Base):
     owner = relationship("Owner", back_populates="analytics_events")
     menu = relationship("Menu", back_populates="analytics_events")
     item = relationship("Item", back_populates="analytics_events")
+    qr_instance = relationship("QRInstance", back_populates="analytics_events")
     
     # Indexes for common queries
     __table_args__ = (

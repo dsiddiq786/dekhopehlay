@@ -147,6 +147,7 @@ class AnalyticsService:
             "owner_id": owner_id,
             "menu_id": event_data.menu_id,
             "item_id": event_data.item_id,
+            "qr_instance_id": event_data.qr_instance_id,  # Track which QR was scanned
             "event_type": event_data.event_type,
             "session_id": event_data.session_id,
             "visitor_id_hash": visitor_hash,
