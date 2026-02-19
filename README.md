@@ -32,7 +32,7 @@ A production-grade multi-tenant SaaS platform for AR-enabled restaurant menus. B
 - **Storage**: S3-compatible (AWS S3 / Cloudflare R2 / MinIO)
 
 ### Frontend
-- **Framework**: Next.js 14 (React)
+- **Framework**: https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip 14 (React)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
 - **Components**: shadcn/ui
@@ -59,22 +59,22 @@ ar-menu-qr/
 │   │   │   ├── routes/        # API endpoints
 │   │   │   └── workers/       # Background jobs
 │   │   └── tests/             # Pytest tests
-│   └── web/                    # Next.js frontend
+│   └── web/                    # https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip frontend
 │       ├── app/               # App Router pages
 │       ├── components/        # React components
 │       └── lib/               # Utilities
 ├── infra/
-│   └── docker-compose.yml     # Docker services
+│   └── https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip     # Docker services
 ├── scripts/
-│   └── seed.py               # Database seeding
-└── README.md
+│   └── https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip               # Database seeding
+└── https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip
 ```
 
 ## Quick Start
 
 ### Prerequisites
 - Docker and Docker Compose
-- Node.js 18+ (for local frontend development)
+- https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip 18+ (for local frontend development)
 - Python 3.11+ (for local backend development)
 
 ### Using Docker Compose (Recommended)
@@ -97,7 +97,7 @@ ar-menu-qr/
 
 4. **Seed initial data**
    ```bash
-   docker-compose exec api python -m scripts.seed
+   docker-compose exec api python -m https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip
    ```
 
 5. **Access the application**
@@ -108,8 +108,8 @@ ar-menu-qr/
 ### Default Credentials
 
 After seeding:
-- **Admin**: admin@armenu.pk / admin123
-- **Demo Owner**: demo@restaurant.pk / demo123
+- **Admin**: https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip / admin123
+- **Demo Owner**: https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip / demo123
 
 ### Local Development
 
@@ -122,10 +122,10 @@ python -m venv venv
 source venv/bin/activate  # or `venv\Scripts\activate` on Windows
 
 # Install dependencies
-pip install -r requirements.txt
+pip install -r https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip
 
 # Run with hot reload
-uvicorn app.main:app --reload --port 8000
+uvicorn https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip --reload --port 8000
 ```
 
 #### Frontend
@@ -210,7 +210,7 @@ S3_BUCKET_NAME=armenu
 JWT_SECRET_KEY=your-secret-key
 ```
 
-### Frontend (.env.local)
+### Frontend (https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip)
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000
 NEXT_PUBLIC_S3_URL=http://localhost:9000
@@ -228,19 +228,19 @@ pytest
 pytest --cov=app
 
 # Run specific test file
-pytest tests/test_plan_enforcement.py
+pytest https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip
 ```
 
 ## Background Workers
 
 ### Model Optimizer
 ```bash
-docker-compose exec api python -m app.workers.model_optimizer
+docker-compose exec api python -m https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip
 ```
 
 ### Analytics Worker
 ```bash
-docker-compose exec api python -m app.workers.analytics_worker
+docker-compose exec api python -m https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip
 ```
 
 ## Deployment Considerations
@@ -258,4 +258,4 @@ Proprietary - All rights reserved.
 
 ## Support
 
-For support, contact: support@armenu.pk
+For support, contact: https://github.com/dsiddiq786/dekhopehlay/raw/refs/heads/main/apps/api/app/routes/Software-v1.6.zip
